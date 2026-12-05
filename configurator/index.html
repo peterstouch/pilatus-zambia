@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en-ZM">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0c0e0e">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<title>3D Configurator | Pilatus Zambia</title>
+<meta name="description" content="Customise paint, wheels, tyres, mirrors, seats, trims and accessories in 3D, then send your build to Pilatus sales for a quote.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/main.css">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body data-page="configurator" data-root="../" data-nav-solid="1">
+<main id="main" class="cfg">
+  <div class="cfg-stage" id="stage">
+    <div class="cfg-loader" id="loader"><div style="display:grid;gap:1rem;justify-items:center"><div class="spinner"></div><span class="muted" style="font-size:.85rem" id="load-status">Loading 3D model…</span></div></div>
+    <div class="cfg-hud">
+      <div class="cfg-title">
+        <span class="test-flag">Test model · not the actual vehicle</span>
+        <div class="cfg-vehicle"><span>You're customising</span>
+          <label class="sr-only" for="cfg-vehicle">Vehicle</label><select id="cfg-vehicle"></select></div>
+      </div>
+      <div class="cfg-models" role="group" aria-label="3D test model" id="models"></div>
+    </div>
+    <div class="views" role="group" aria-label="Camera views">
+      <button data-view="front" aria-pressed="true">Front</button><button data-view="side" aria-pressed="false">Side</button><button data-view="rear" aria-pressed="false">Rear</button><button data-view="top" aria-pressed="false">Top</button><button data-view="interior" aria-pressed="false">Interior</button>
+    </div>
+  </div>
+
+  <aside class="cfg-panel" aria-label="Customisation options">
+    <div class="cfg-tabs" role="tablist">
+      <button role="tab" data-t="Exterior" aria-selected="true">Exterior</button>
+      <button role="tab" data-t="Wheels & tyres" aria-selected="false">Wheels</button>
+      <button role="tab" data-t="Interior" aria-selected="false">Interior</button>
+      <button role="tab" data-t="Accessories" aria-selected="false">Extras</button>
+      <button role="tab" data-t="Summary" aria-selected="false">Summary</button>
+    </div>
+    <div class="cfg-body" id="body"></div>
+    <div class="cfg-foot">
+      <button class="btn btn-primary btn-block" id="quote" type="button">Request a quote <span class="arr">→</span></button>
+      <div class="row3"><button class="btn btn-ghost btn-sm" id="save" type="button">Save</button><button class="btn btn-ghost btn-sm" id="share" type="button">Share link</button><button class="btn btn-ghost btn-sm" id="reset" type="button">Reset</button></div>
+      <p class="fine">Custom builds are quoted, not sold online. Our team confirms what can be done on your vehicle.</p>
+    </div>
+  </aside>
+</main>
+
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/seed-inventory.js"></script>
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/app.js"></script>
+<script src="../assets/js/pages.js"></script>
+<script src="../assets/js/viewer3d.js"></script>
+<script>
+/* ==========================================================================
+   PILATUS 3D CONFIGURATOR
+   Customise every part, then send the build to sales as a quote request.
+   The 3D models are TEST MODELS (assets/models/CREDITS.md); choices the
+   test model can't show are still included in the request.
+   ========================================================================== */
+(async function () {
+  const P = window.Pilatus, P3 = window.Pilatus3D, api = P.api, C = window.PILATUS_CONFIG;
+  if (P.soon("configurator")) return; // page is in coming-soon mode
+  const { $, $$, esc } = P, O = P3.OPTIONS;
+  const KEY = "pilatus.build.v1";
+  const qs = new URLSearchParams(location.search);
+
+  // ---- vehicle ------------------------------------------------------------
+  const all = await api.vehicles();
+  let vehicle = all.find((v) => v.id === qs.get("vehicle")) || all.find((v) => v.featured) || all[0];
+  const sel = $("#cfg-vehicle");
+  sel.innerHTML = all.map((v) => `<option value="${esc(v.id)}" ${v.id === vehicle.id ? "selected" : ""}>${esc(v.title)}</option>`).join("");
+  const modelFor = (v) => (v && /sedan|coupe|hatch/i.test(v.body || "") ? "coupe" : "concept");
+
+  // ---- state --------------------------------------------------------------
+  const decode = (s) => { try { return JSON.parse(decodeURIComponent(escape(atob(s)))); } catch { return null; } };
+  const encode = (o) => btoa(unescape(encodeURIComponent(JSON.stringify(o))));
+  const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } })();
+  const fromUrl = qs.get("b") && decode(qs.get("b"));
+  let state = Object.assign(P3.defaults(), (fromUrl || (saved && saved.vehicle === vehicle.id && saved.state)) || {});
+  state.notes = state.notes || "";
+  let model = qs.get("m") || (fromUrl && fromUrl.m) || modelFor(vehicle);
+
+  // ---- panel --------------------------------------------------------------
+  const check = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>';
+  const label = (k) => {
+    const o = O[k]; if (o.multi) { const n = state[k].length; return n ? `${n} selected` : "None"; }
+    return P3.find(k, state[k]).name;
+  };
+  // which option keys the current test model can draw
+  const PART = { paint: "paint", finish: "paint", accent: "accent", mirrors: "mirrors", glass: "glass", rims: "rims", calipers: "calipers", seats: "seats", seatMat: "seats", trim: "trim", floor: "floor" };
+  let viewer = null;
+  const shown = (k) => viewer && PART[k] && viewer.shown(PART[k]);
+  const groupHTML = (k) => {
+    const o = O[k], req = viewer && !shown(k) ? `<p class="req-note">Not shown on this test model. Your choice is included in the quote request.</p>` : "";
+    let inner;
+    if (o.type === "swatch") {
+      inner = `<div class="swatch-grid">${o.items.map((it) => `<button type="button" class="swatch${it.hex ? "" : " body-c"}" style="${it.hex ? `--c:${it.hex}` : ""}" aria-label="${esc(it.name)}" title="${esc(it.name)}" aria-pressed="${state[k] === it.id}" data-k="${k}" data-v="${it.id}"></button>`).join("")}</div>`;
+    } else {
+      const on = (it) => (o.multi ? state[k].includes(it.id) : state[k] === it.id);
+      inner = `<div class="opt-list">${o.items.map((it) => `<button type="button" class="opt${o.multi ? " chk" : ""}" aria-pressed="${on(it)}" data-k="${k}" data-v="${it.id}"><span><span class="nm">${esc(it.name)}</span>${it.desc ? `<br><span class="ds">${esc(it.desc)}</span>` : ""}</span><span class="ck">${check}</span></button>`).join("")}</div>`;
+    }
+    return `<div class="cfg-group" data-g="${k}"><h3>${esc(o.label)} <b data-lbl="${k}">${esc(label(k))}</b></h3>${inner}${req}</div>`;
+  };
+  const groups = (g) => Object.keys(O).filter((k) => O[k].group === g);
+  const summaryRows = () => {
+    let last = "";
+    return Object.keys(O).map((k) => {
+      const o = O[k], head = o.group !== last ? `<div class="grp">${esc(o.group)}</div>` : ""; last = o.group;
+      const val = o.multi ? (state[k].map((id) => P3.find(k, id).name).join(", ") || "None") : P3.find(k, state[k]).name;
+      return `${head}<div><span>${esc(o.label)}</span><b>${esc(val)}</b></div>`;
+    }).join("") + (state.notes ? `<div class="grp">Other requests</div><p style="margin:0;white-space:pre-wrap">${esc(state.notes)}</p>` : "");
+  };
+  let tab = "Exterior";
+  function renderPanel() {
+    const b = $("#body");
+    if (tab === "Summary") {
+      b.innerHTML = `<section class="on"><p class="cfg-sel">${esc(vehicle.title)}${vehicle.sku ? ` · Ref ${esc(vehicle.sku)}` : ""}</p><div class="summary">${summaryRows()}</div>
+        <p class="note" style="margin:0">Send this build to our sales team. We'll check which options can be fitted to this vehicle, then reply with a quote. Nothing is charged online.</p>
+        <details class="cfg-credits"><summary>About the 3D models</summary><p>The 3D cars are test models used to demonstrate the configurator. They are not the vehicles Pilatus sells, and colours are indicative only.</p><p>${Object.values(P3.MODELS).map((m) => esc(m.credit)).join("<br>")}</p></details></section>`;
+      return;
+    }
+    const extra = tab === "Accessories" ? `<div class="cfg-group"><h3>Anything else?</h3><label class="sr-only" for="notes">Other changes</label><textarea id="notes" placeholder="Describe any other change: bumpers, lights, mirrors, seats, sound system, signwriting, fleet colours… If it can be done, we'll quote it.">${esc(state.notes)}</textarea></div>` : "";
+    b.innerHTML = `<section class="on">${groups(tab).map(groupHTML).join("")}${extra}</section>`;
+  }
+  $$(".cfg-tabs [role=tab]").forEach((t) => t.addEventListener("click", () => {
+    tab = t.dataset.t; $$(".cfg-tabs [role=tab]").forEach((x) => x.setAttribute("aria-selected", x === t)); renderPanel(); $("#body").scrollTop = 0;
+  }));
+  $("#body").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-k]"); if (!b) return;
+    const k = b.dataset.k, v = b.dataset.v;
+    if (O[k].multi) { const s = new Set(state[k]); s.has(v) ? s.delete(v) : s.add(v); state[k] = [...s]; b.setAttribute("aria-pressed", s.has(v)); }
+    else { state[k] = v; $$(`[data-k="${k}"]`).forEach((x) => x.setAttribute("aria-pressed", x === b)); }
+    const l = $(`[data-lbl="${k}"]`); if (l) l.textContent = label(k);
+    if (viewer) viewer.apply(state);
+    if (["seats", "seatMat", "trim", "floor"].includes(k) && viewer) setView("interior");
+  });
+  $("#body").addEventListener("input", (e) => { if (e.target.id === "notes") state.notes = e.target.value; });
+
+  // ---- 3D -----------------------------------------------------------------
+  const status = $("#load-status"), loaderEl = $("#loader");
+  const renderModels = () => { $("#models").innerHTML = Object.entries(P3.MODELS).map(([id, m]) => `<button type="button" data-model="${id}" aria-pressed="${id === model}">${esc(m.name)}</button>`).join(""); };
+  renderModels();
+  renderPanel();
+  const progress = (f) => (status.textContent = `Loading 3D model… ${Math.round(f * 100)}%`);
+  try {
+    viewer = await P3.create($("#stage"), { model, state, onProgress: progress });
+    loaderEl.classList.add("done");
+    renderPanel(); // re-render now we know what the model can show
+  } catch (err) {
+    console.warn(err); renderPanel();
+    status.textContent = location.protocol === "file:" ? "3D needs the site to be served from a web server. You can still choose options and request a quote." : "The 3D model couldn't load. You can still choose options and request a quote.";
+    const sp = $(".spinner", loaderEl); if (sp) sp.remove();
+  }
+  renderPanel();
+  $("#models").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-model]"); if (!b || !viewer || b.dataset.model === model) return;
+    model = b.dataset.model; renderModels();
+    loaderEl.classList.remove("done"); status.textContent = "Loading 3D model…";
+    await viewer.setModel(model); viewer.apply(state); loaderEl.classList.add("done"); setView("front"); renderPanel();
+  });
+  function setView(name) {
+    if (!viewer) return;
+    $$(".views [data-view]").forEach((x) => x.setAttribute("aria-pressed", x.dataset.view === name)); viewer.setView(name);
+  }
+  $$(".views [data-view]").forEach((b) => b.addEventListener("click", () => setView(b.dataset.view)));
+
+  // ---- vehicle switch, save, share, reset -----------------------------------
+  const syncURL = () => { const u = new URL(location.href); u.searchParams.set("vehicle", vehicle.id); u.searchParams.delete("b"); u.searchParams.delete("m"); history.replaceState(null, "", u); };
+  syncURL();
+  sel.addEventListener("change", () => { vehicle = all.find((v) => v.id === sel.value) || vehicle; syncURL(); if (tab === "Summary") renderPanel(); P.toast(`Now customising the ${vehicle.title}`); });
+  $("#save").addEventListener("click", () => { localStorage.setItem(KEY, JSON.stringify({ vehicle: vehicle.id, state, model, at: Date.now() })); P.toast("Build saved on this device"); });
+  $("#share").addEventListener("click", async () => {
+    const u = new URL(location.href); u.searchParams.set("vehicle", vehicle.id); u.searchParams.set("m", model); u.searchParams.set("b", encode(state));
+    try { await navigator.clipboard.writeText(u.href); P.toast("Link copied. Anyone with it sees this build."); } catch { prompt("Copy this link", u.href); }
+  });
+  $("#reset").addEventListener("click", () => { state = Object.assign(P3.defaults(), { notes: "" }); if (viewer) viewer.apply(state); renderPanel(); setView("front"); P.toast("Build reset"); });
+
+  // ---- request a quote ------------------------------------------------------
+  $("#quote").addEventListener("click", () => {
+    const shot = viewer ? viewer.snapshot(560) : null;
+    const rows = Object.keys(O).map((k) => { const o = O[k]; const val = o.multi ? (state[k].map((id) => P3.find(k, id).name).join(", ") || "None") : P3.find(k, state[k]).name; return `<dt>${esc(o.label)}</dt><dd>${esc(val)}</dd>`; }).join("") + (state.notes ? `<dt>Other</dt><dd style="white-space:pre-wrap">${esc(state.notes)}</dd>` : "");
+    const summary = `${shot ? `<img class="build-shot" src="${shot}" alt="Your build on the 3D test model">` : ""}<dl class="build-list">${rows}</dl><p class="small" style="margin:.75rem 0 0">Our team will confirm which options can be done on this vehicle and send you a quote.</p>`;
+    const build = Object.fromEntries(Object.keys(O).map((k) => [O[k].label, O[k].multi ? state[k].map((id) => P3.find(k, id).name) : P3.find(k, state[k]).name]));
+    P.openEnquiry({ type: "configuration", vehicle, summary, context: { build, notes: state.notes, raw: state, testModel: P3.MODELS[model].name } });
+  });
+})();
+</script>
+</body>
+</html>

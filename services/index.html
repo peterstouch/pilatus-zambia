@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en-ZM">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0b0b">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<title>Service, Parts, Bodyshop & Test Drives | Pilatus Zambia</title>
+<meta name="description" content="Book a vehicle service, request genuine parts, get a bodyshop quote or book a test drive at Pilatus Engineering, Leopards Hill Road, Lusaka.">
+<link rel="canonical" href="https://www.pilatus.co.zm/services/">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body data-page="services" data-root="../">
+<main id="main">
+  <section class="phero">
+    <div class="phero-bg"><img src="../assets/img/v/facility.jpg" alt=""></div>
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="../">Pilatus</a><span aria-hidden="true">/</span><span>Service & Parts</span></nav>
+      <h1 class="display split" data-split>Workshop-born. <span class="serif" style="color:var(--pilatus)">Still workshop-proud.</span></h1>
+      <p class="lead" data-reveal style="--d:.4s">Pilatus started as a repair centre in 1981. Book a service, order genuine parts, get a bodyshop quote or arrange a test drive.</p>
+    </div>
+  </section>
+
+  <section class="section bone" style="padding-top:clamp(2.5rem,5vw,4rem)">
+    <div class="wrap">
+      <div class="svc-tabs"><div class="seg" role="tablist" aria-label="Choose a service">
+        <button role="tab" data-tab="service" aria-selected="true">Vehicle servicing</button>
+        <button role="tab" data-tab="parts" aria-selected="false">Genuine parts</button>
+        <button role="tab" data-tab="bodyshop" aria-selected="false">Bodyshop</button>
+        <button role="tab" data-tab="test-drive" aria-selected="false">Test drive</button>
+      </div></div>
+
+      <!-- SERVICE -->
+      <div class="svc-panel on" id="service" role="tabpanel">
+        <div class="svc-info">
+          <div class="img"><img src="../assets/img/v/bmw-po.jpg" alt="Pilatus showroom and workshop" loading="lazy"></div>
+          <h2 class="h2">Vehicle servicing</h2>
+          <p class="lead">BMW, Mazda and BYD servicing, repairs and maintenance at our Leopards Hill Road workshop.</p>
+          <ul class="ticks"><li>Workshop diagnostics</li><li>Certified technicians</li><li>Genuine parts handling</li><li>Vehicle inspection</li><li>After-sales support</li></ul>
+          <p class="muted" style="margin:0">Service advisor: <a href="tel:+260974513406"><b>+260 974 513 406</b></a> · <a href="mailto:serviceadvisor@pilatus.co.zm">serviceadvisor@pilatus.co.zm</a></p>
+        </div>
+        <div class="form-card">
+          <div><p class="eyebrow">Booking</p><h3 class="h3" style="margin-top:.5rem">Book a service</h3></div>
+          <form class="form" data-form="service" novalidate>
+            <div class="form-row">
+              <div class="field"><select id="sv-type" name="service_type" required><option value="">Select…</option><option>General service</option><option>Repairs & maintenance</option><option>Diagnostics</option><option>BMW service</option><option>Mazda BT-50 service</option><option>BYD service</option><option>Other</option></select><label for="sv-type">Service type</label></div>
+              <div class="field"><input id="sv-date" name="preferred_date" type="date" placeholder=" " required><label for="sv-date">Preferred date</label></div>
+            </div>
+            <div class="form-row">
+              <div class="field"><input id="sv-make" name="make" placeholder=" " required><label for="sv-make">Vehicle make</label></div>
+              <div class="field"><input id="sv-model" name="model" placeholder=" " required><label for="sv-model">Model</label></div>
+            </div>
+            <div class="form-row">
+              <div class="field"><input id="sv-year" name="year" inputmode="numeric" pattern="(19|20)\d{2}" data-msg="Enter a 4-digit year." placeholder=" "><label for="sv-year">Year</label></div>
+              <div class="field"><input id="sv-reg" name="registration" placeholder=" "><label for="sv-reg">Registration no.</label></div>
+            </div>
+            <div class="field"><input id="sv-km" name="mileage" inputmode="numeric" pattern="[\d,\s]+" data-msg="Numbers only." placeholder=" "><label for="sv-km">Current mileage (km)</label></div>
+            <div class="form-row">
+              <div class="field"><input id="sv-n" name="name" placeholder=" " required autocomplete="name"><label for="sv-n">Full name</label></div>
+              <div class="field"><input id="sv-p" name="phone" type="tel" placeholder=" " required autocomplete="tel"><label for="sv-p">Phone</label></div>
+            </div>
+            <div class="field"><input id="sv-e" name="email" type="email" placeholder=" " required autocomplete="email"><label for="sv-e">Email</label></div>
+            <div class="field"><textarea id="sv-m" name="notes" placeholder=" "></textarea><label for="sv-m">Describe the work needed (optional)</label></div>
+            <input type="text" name="website" tabindex="-1" autocomplete="off" style="display:none">
+            <label class="check"><input type="checkbox" name="consent" required> <span>I agree that Pilatus may contact me about this booking.</span></label>
+            <button class="btn btn-dark" type="submit">Request booking <span class="arr">→</span></button>
+          </form>
+        </div>
+      </div>
+
+      <!-- PARTS -->
+      <div class="svc-panel" id="parts" role="tabpanel">
+        <div class="svc-info">
+          <div class="img" style="display:grid;place-items:center;background:var(--ink)"><svg width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#a0cc74" stroke-width=".8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></div>
+          <h2 class="h2">Genuine parts</h2>
+          <p class="lead">Genuine BMW, BYD, Mazda and Saurer parts and accessories. If it isn't in stock, we special-order it from trusted suppliers.</p>
+          <ul class="ticks"><li>Batteries, including BYD EV battery checks</li><li>Premium tyres, wheel & tyre support</li><li>Accessories for Mazda and BYD</li></ul>
+          <p class="muted" style="margin:0">Parts advisor: <a href="tel:+260960310915"><b>+260 960 310 915</b></a> · <a href="mailto:parts@pilatus.co.zm">parts@pilatus.co.zm</a></p>
+        </div>
+        <div class="form-card">
+          <div><p class="eyebrow">Enquiry</p><h3 class="h3" style="margin-top:.5rem">Request a part</h3></div>
+          <form class="form" data-form="parts" novalidate>
+            <div class="form-row">
+              <div class="field"><input id="pt-make" name="make" placeholder=" " required><label for="pt-make">Vehicle make</label></div>
+              <div class="field"><input id="pt-model" name="model" placeholder=" " required><label for="pt-model">Model</label></div>
+            </div>
+            <div class="form-row">
+              <div class="field"><input id="pt-year" name="year" inputmode="numeric" pattern="(19|20)\d{2}" data-msg="Enter a 4-digit year." placeholder=" " required><label for="pt-year">Year</label></div>
+              <div class="field"><input id="pt-vin" name="vin" placeholder=" " pattern="[A-Za-z0-9\- ]{5,20}" data-msg="5–20 letters or numbers." style="text-transform:uppercase"><label for="pt-vin">VIN / chassis number</label></div>
+            </div>
+            <div class="form-row" style="grid-template-columns:3fr 1fr">
+              <div class="field"><input id="pt-part" name="part" placeholder=" " required><label for="pt-part">Part required</label></div>
+              <div class="field"><input id="pt-qty" name="quantity" type="number" min="1" max="99" value="1" placeholder=" " required><label for="pt-qty">Qty</label></div>
+            </div>
+            <div class="form-row">
+              <div class="field"><input id="pt-n" name="name" placeholder=" " required autocomplete="name"><label for="pt-n">Full name</label></div>
+              <div class="field"><input id="pt-p" name="phone" type="tel" placeholder=" " required autocomplete="tel"><label for="pt-p">Phone</label></div>
+            </div>
+            <div class="field"><input id="pt-e" name="email" type="email" placeholder=" " required autocomplete="email"><label for="pt-e">Email</label></div>
+            <div class="field"><textarea id="pt-m" name="notes" placeholder=" "></textarea><label for="pt-m">Part number or notes (optional)</label></div>
+            <input type="text" name="website" tabindex="-1" autocomplete="off" style="display:none">
+            <label class="check"><input type="checkbox" name="consent" required> <span>I agree that Pilatus may contact me about this enquiry.</span></label>
+            <button class="btn btn-dark" type="submit">Send parts enquiry <span class="arr">→</span></button>
+          </form>
+        </div>
+      </div>
+
+      <!-- BODYSHOP -->
+      <div class="svc-panel" id="bodyshop" role="tabpanel">
+        <div class="svc-info">
+          <div class="img" style="display:grid;place-items:center;background:var(--ink)"><svg width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="#a0cc74" stroke-width=".8"><rect x="7" y="9" width="8" height="12" rx="1.5"/><path d="M9 9V6h4v3M15 5h2M17 3v4M19 4h1M19 6h1"/></svg></div>
+          <h2 class="h2">Bodyshop</h2>
+          <p class="lead">From minor dents to major accident repair, finished to a factory standard.</p>
+          <ul class="ticks"><li>Panel beating</li><li>Spray painting</li><li>Chassis straightening</li><li>Welding & finishing</li></ul>
+          <p class="muted" style="margin:0">Workshop: <a href="mailto:servicemanager@pilatus.co.zm">servicemanager@pilatus.co.zm</a></p>
+        </div>
+        <div class="form-card">
+          <div><p class="eyebrow">Quote</p><h3 class="h3" style="margin-top:.5rem">Request an inspection & quote</h3></div>
+          <form class="form" data-form="bodyshop" novalidate>
+            <div class="field"><select id="bs-type" name="damage_type" required><option value="">Select…</option><option>Accident damage</option><option>Dents / scratches</option><option>Spray painting</option><option>Chassis straightening</option><option>Welding</option><option>Other</option></select><label for="bs-type">Type of work</label></div>
+            <div class="form-row">
+              <div class="field"><input id="bs-make" name="make" placeholder=" " required><label for="bs-make">Vehicle make</label></div>
+              <div class="field"><input id="bs-model" name="model" placeholder=" " required><label for="bs-model">Model</label></div>
+            </div>
+            <div class="form-row">
+              <div class="field"><select id="bs-ins" name="insurance_claim"><option>No</option><option>Yes</option><option>Not sure</option></select><label for="bs-ins">Insurance claim?</label></div>
+              <div class="field"><input id="bs-date" name="preferred_date" type="date" placeholder=" "><label for="bs-date">Preferred inspection date</label></div>
+            </div>
+            <div class="form-row">
+              <div class="field"><input id="bs-n" name="name" placeholder=" " required autocomplete="name"><label for="bs-n">Full name</label></div>
+              <div class="field"><input id="bs-p" name="phone" type="tel" placeholder=" " required autocomplete="tel"><label for="bs-p">Phone</label></div>
+            </div>
+            <div class="field"><input id="bs-e" name="email" type="email" placeholder=" " required autocomplete="email"><label for="bs-e">Email</label></div>
+            <div class="field"><textarea id="bs-m" name="description" placeholder=" " required></textarea><label for="bs-m">Describe the damage</label></div>
+            <input type="text" name="website" tabindex="-1" autocomplete="off" style="display:none">
+            <label class="check"><input type="checkbox" name="consent" required> <span>I agree that Pilatus may contact me about this request.</span></label>
+            <button class="btn btn-dark" type="submit">Request quote <span class="arr">→</span></button>
+          </form>
+        </div>
+      </div>
+
+      <!-- TEST DRIVE -->
+      <div class="svc-panel" id="test-drive" role="tabpanel">
+        <div class="svc-info">
+          <div class="img"><img src="../assets/img/v/hero-bt50.jpg" alt="Mazda BT-50 on a dirt road" loading="lazy"></div>
+          <h2 class="h2">Book a test drive</h2>
+          <p class="lead">Choose any available vehicle from our central inventory. We'll confirm a time with you by phone, WhatsApp or email.</p>
+          <p class="muted" style="margin:0">Sales: <a href="tel:+260572888680"><b>+260 572 888 680</b></a></p>
+        </div>
+        <div class="form-card">
+          <div><p class="eyebrow">Test drive</p><h3 class="h3" style="margin-top:.5rem">Choose your vehicle</h3></div>
+          <form class="form" data-form="test-drive" novalidate>
+            <div class="field"><select id="td-vehicle" name="vehicle" required><option value="">Loading vehicles…</option></select><label for="td-vehicle">Vehicle</label></div>
+            <div class="form-row">
+              <div class="field"><input id="td-date" name="preferred_date" type="date" placeholder=" " required><label for="td-date">Preferred date</label></div>
+              <div class="field"><select id="td-time" name="preferred_time"><option>Morning</option><option>Midday</option><option>Afternoon</option></select><label for="td-time">Preferred time</label></div>
+            </div>
+            <div class="form-row">
+              <div class="field"><input id="td-n" name="name" placeholder=" " required autocomplete="name"><label for="td-n">Full name</label></div>
+              <div class="field"><input id="td-p" name="phone" type="tel" placeholder=" " required autocomplete="tel"><label for="td-p">Phone</label></div>
+            </div>
+            <div class="form-row">
+              <div class="field"><input id="td-e" name="email" type="email" placeholder=" " required autocomplete="email"><label for="td-e">Email</label></div>
+              <div class="field"><select id="td-c" name="contact_method"><option>Phone call</option><option>WhatsApp</option><option>Email</option></select><label for="td-c">Preferred contact</label></div>
+            </div>
+            <div class="form-row">
+              <div class="field"><select id="td-l" name="licence"><option>Yes</option><option>No</option></select><label for="td-l">Valid driving licence?</label></div>
+              <div class="field"><input id="td-x" name="notes" placeholder=" "><label for="td-x">Notes (optional)</label></div>
+            </div>
+            <input type="text" name="website" tabindex="-1" autocomplete="off" style="display:none">
+            <label class="check"><input type="checkbox" name="consent" required> <span>I agree that Pilatus may contact me about this test drive.</span></label>
+            <button class="btn btn-dark" type="submit">Request test drive <span class="arr">→</span></button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/seed-inventory.js"></script>
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/app.js"></script>
+<script src="../assets/js/pages.js"></script>
+</body>
+</html>
