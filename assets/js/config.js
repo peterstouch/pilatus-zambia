@@ -10,7 +10,7 @@ window.PILATUS_CONFIG = {
   dataSource: "seed",
   apiBase: "/wp-json",          // WordPress REST root (used when dataSource = "woocommerce")
   enquiryEndpoint: null,        // e.g. "/wp-json/pilatus/v1/enquiries" once the plugin is installed
-  previewMode: true,            // shows the "preview build" ribbon; set false in production
+  previewMode: false,           // shows the "preview build" ribbon; set false in production
 
   /* Pages shown to visitors as "Coming soon". Their full content stays in
      the page files: remove a key here to publish that page. */
