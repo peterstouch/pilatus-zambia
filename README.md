@@ -14,20 +14,35 @@ Opening `index.html` directly from disk also works.
 
 ## What the client sees
 
+See [docs/SCOPE-REVIEW.md](docs/SCOPE-REVIEW.md) for how each item of the scope of work is covered.
+
 | Live | Coming soon (content kept in the files) |
 |---|---|
-| Home (`/`) | Brand showrooms `/mazda/ /byd/ /bmw/ /saurer/` (each will get its own website; the coming-soon page uses the brand's own photos) |
-| Vehicles (`/vehicles/`), with vehicle pages, cart, checkout and order confirmation | Service & Parts `/services/`, Policies `/policies/` |
-| 3D Configurator (`/configurator/`) | |
+| Home (`/`), with brand panels, FAQ and contact | Brand sites `/mazda/ /byd/ /sany/` (each has "Shop now" into the central store, filtered to that brand) |
+| Vehicles (`/vehicles/`) and vehicle pages | `/bmw/ /saurer/` (no brand site in the group plan; their vehicles are in the store) |
+| Parts catalogue (`/parts/`, sample data) | Policies `/policies/` |
+| Service (`/services/`) and the central test-drive form | |
+| 3D Configurator (`/configurator/`, Mazda and BYD) | |
 
 To publish a coming-soon page, remove its key from `comingSoon` in [assets/js/config.js](assets/js/config.js). The page's full content is still in its file and appears immediately.
 
-## How buying works
+## How buying works (quote-led)
 
-1. **Search** with the bar on the home page (Make, Price, Type, Steering, Year from–to), or use the filters on `/vehicles/`. Grid and list views are available.
-2. **Buy now** (straight to checkout) or **Add to cart** (one cart for all brands).
-3. **Checkout:** customer details → collect in Lusaka or delivery → pay in full or a deposit (`depositPercent` in config) → card, mobile money or bank transfer.
-4. **Order page:** the vehicle is held for `holdHours` and can't be bought by anyone else in the meantime.
+Online payment is an optional add-on in the scope, so the store is **quote-led** (`checkout.enabled: false`):
+
+1. **Search** with the bar (Make, Type, Engine, Year, Price) or the filters on `/vehicles/`.
+2. **Request a quote** (pre-filled with the vehicle), **Talk to sales** (call), or **Book a test drive** (vehicle, date and time, in one central form; `#book-test-drive` opens it on any page).
+3. All requests go through one function. Set `enquiryEndpoint` to deliver them to email or the CRM. In the preview they stay in the visitor's browser.
+
+Set `analytics.ga4Id` to load GA4. Every request is tracked as a `generate_lead` event for the weekly or monthly reports.
+
+### Optional add-on: online checkout
+
+Set `checkout.enabled: true` to bring back Buy now, the cart and checkout:
+
+1. **Buy now** (straight to checkout) or **Add to cart** (one cart for all brands).
+2. **Checkout:** customer details → collect in Lusaka or delivery → pay in full or a deposit (`depositPercent` in config) → card, mobile money or bank transfer.
+3. **Order page:** the vehicle is held for `holdHours` and can't be bought by anyone else in the meantime.
    - **Bank transfer:** shows the amount, the order number as payment reference, and the bank details. The order stays "awaiting payment" until staff verify the funds.
    - **Card or mobile money:** gateways are not connected yet (`connected: false`), so the page explains this and offers to switch to bank transfer. Card details are never collected on this site; the live version will hand off to the gateway's hosted payment page.
 
@@ -50,13 +65,15 @@ Every vehicle card and vehicle page has a **Customise in 3D** link to `/configur
 ## Placeholders to replace before launch
 
 - **Prices:** placeholder for most vehicles (see the header of `assets/js/seed-inventory.js`).
-- **Steering:** assumed right-hand drive for every vehicle.
+- **Parts:** `assets/js/parts-sample.js` is sample data; replace it with the Arbor / Sage feed.
+- **SANY vehicles:** two models from sanytrucks.pilatus.co.zm; stock, prices and photo match to be confirmed.
+- **Test-drive times:** `config.js` → `testDriveTimes`.
 - **Bank account details:** in `config.js` → `checkout.bank`.
 - **Deposit policy and hold time:** `config.js` → `checkout`.
 - **Opening hours.**
 - **Policy texts.**
 - **Payment gateways:** card and mobile money need a merchant account and integration.
-- **Orders and enquiries:** in this preview they are stored in the visitor's browser only. A small ribbon tells reviewers that prices and payments are placeholders. Set `previewMode: false` to hide it.
+- **Orders and enquiries:** in this preview they are stored in the visitor's browser only.
 
 ## Images
 

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Preview sitemap. In production WordPress generates this from live stock. -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://www.pilatus.co.zm/</loc></url>
+  <url><loc>https://www.pilatus.co.zm/vehicles/</loc></url>
+  <url><loc>https://www.pilatus.co.zm/parts/</loc></url>
+  <url><loc>https://www.pilatus.co.zm/services/</loc></url>
+  <url><loc>https://www.pilatus.co.zm/configurator/</loc></url>
+  <url><loc>https://www.pilatus.co.zm/mazda/</loc></url>
+  <url><loc>https://www.pilatus.co.zm/byd/</loc></url>
+  <url><loc>https://www.pilatus.co.zm/sany/</loc></url>
+  <url><loc>https://www.pilatus.co.zm/policies/</loc></url>
+  <url><loc>https://www.pilatus.co.zm/vehicle/?id=mazda-bt50-2026-30-at</loc></url>
+  <url><loc>https://www.pilatus.co.zm/vehicle/?id=mazda-bt50-2026-30-mt</loc></url>
+  <url><loc>https://www.pilatus.co.zm/vehicle/?id=mazda-bt50-2025-19-mt</loc></url>
+  <url><loc>https://www.pilatus.co.zm/vehicle/?id=mazda-bt50-2025-19-at</loc></url>
+  <url><loc>https://www.pilatus.co.zm/vehicle/?id=mazda-bt50-2025-diesel</loc></url>
+  <url><loc>https://www.pilatus.co.zm/vehicle/?id=byd-shark6-2025-phev</loc></url>
+  <url><loc>https://www.pilatus.co.zm/vehicle/?id=byd-shark6-2025-super-hybrid</loc></url>
+  <url><loc>https://www.pilatus.co.zm/vehicle/?id=byd-atto3-2025</loc></url>
+  <url><loc>https://www.pilatus.co.zm/vehicle/?id=byd-ev-2025</loc></url>
+  <url><loc>https://www.pilatus.co.zm/vehicle/?id=bmw-pre-owned</loc></url>
+  <url><loc>https://www.pilatus.co.zm/vehicle/?id=saurer-10dm-6x6</loc></url>
+  <url><loc>https://www.pilatus.co.zm/vehicle/?id=saurer-6dm-4x4-2024</loc></url>
+  <url><loc>https://www.pilatus.co.zm/vehicle/?id=mb-380hp</loc></url>
+  <url><loc>https://www.pilatus.co.zm/vehicle/?id=mb-unimog</loc></url>
+  <url><loc>https://www.pilatus.co.zm/vehicle/?id=volvo-fm-mixer</loc></url>
+  <url><loc>https://www.pilatus.co.zm/vehicle/?id=volvo-fl220</loc></url>
+  <url><loc>https://www.pilatus.co.zm/vehicle/?id=puch-game-viewer</loc></url>
+  <url><loc>https://www.pilatus.co.zm/vehicle/?id=sany-tractor-6x4</loc></url>
+  <url><loc>https://www.pilatus.co.zm/vehicle/?id=sany-light-ev</loc></url>
+  <url><loc>https://www.pilatus.co.zm/vehicle/?id=steyr-ambulance</loc></url>
+</urlset>

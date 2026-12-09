@@ -14,7 +14,16 @@ window.PILATUS_CONFIG = {
 
   /* Pages shown to visitors as "Coming soon". Their full content stays in
      the page files: remove a key here to publish that page. */
-  comingSoon: ["mazda", "byd", "bmw", "saurer", "services", "policies"],
+  comingSoon: ["mazda", "byd", "sany", "bmw", "saurer", "policies"],
+
+  /* Analytics: paste the GA4 measurement ID (G-XXXXXXX) to switch on page
+     views and the enquiry, quote and test-drive events used in the weekly
+     or monthly reports. null = nothing is loaded. */
+  analytics: { ga4Id: null },
+
+  /* Test-drive slots offered in the central booking form. PLACEHOLDER:
+     confirm showroom hours with Pilatus. */
+  testDriveTimes: ["08:00", "09:00", "10:00", "11:00", "12:00", "14:00", "15:00", "16:00"],
 
   company: {
     name: "Pilatus Engineering Company Limited",
@@ -41,7 +50,8 @@ window.PILATUS_CONFIG = {
     logo: "assets/img/logo.png"
   },
 
-  /* The four brand experiences. Slugs map 1:1 to the WooCommerce
+  /* Brands. `site: false` = sold in the store but no brand site in the
+     Pilatus group plan (Pilatus/PEM, Mazda, BYD and SANY each have one). Slugs map 1:1 to the WooCommerce
      "vehicle_brand" taxonomy terms and to the URL folders (/mazda/ …).
      Accent colours are Pilatus-chosen UI accents, NOT manufacturer identities.
      Official manufacturer logos go in `logo` once supplied/approved. */
@@ -88,7 +98,7 @@ window.PILATUS_CONFIG = {
       intro: "Pilatus secured the BMW dealership for Zambia in 1983. Today we provide BMW servicing, repairs, maintenance and genuine parts, with selected pre-owned BMW vehicles.",
       hero: "assets/img/v/bmw-po.jpg",
       showcase: { hero: "assets/img/v/bmw-po.jpg", line: "BMW servicing, repairs and genuine parts since 1983.", gallery: [{ src: "assets/img/v/facility.jpg", alt: "The Pilatus workshop on Leopards Hill Road" }] },
-      since: 1983, sells: true, services: true, configurator: false
+      since: 1983, sells: true, services: true, configurator: false, site: false
     },
     {
       slug: "saurer", name: "Saurer", logo: null, accent: "#8C9A5B",
@@ -99,6 +109,24 @@ window.PILATUS_CONFIG = {
         hero: "assets/img/v/facility.jpg", line: "Swiss 4×4 and 6×6 trucks, exclusive to Pilatus in Zambia.",
         gallery: [{ src: "assets/img/v/saurer-10dm.jpg", alt: "Saurer 10DM truck" }, { src: "assets/img/v/saurer-6dm.jpg", alt: "Saurer 6DM truck" }]
       },
+      since: null, sells: true, services: true, configurator: false, site: false
+    },
+    {
+      slug: "sany", name: "SANY", logo: null, accent: "#D7261E",
+      tagline: "Built for Zambia. Backed by Pilatus.",
+      intro: "Pilatus SANY Trucks supplies diesel and electric trucks for Zambia's mining, construction, logistics, agriculture and fleet operations: tractor heads, dump trucks and light trucks.",
+      hero: "assets/img/brands/sany-fleet.jpg",
+      // Coming-soon page: imagery and wording from sanytrucks.pilatus.co.zm
+      showcase: {
+        hero: "assets/img/brands/sany-fleet.jpg", site: "https://sanytrucks.pilatus.co.zm",
+        line: "Driving Zambia's commercial transport future.",
+        gallery: [
+          { src: "assets/img/brands/sany-tractor.jpg", alt: "White SANY 6x4 tractor head" },
+          { src: "assets/img/brands/sany-light-truck.jpg", alt: "Blue SANY light truck" },
+          { src: "assets/img/brands/sany-cab.jpg", alt: "Inside a SANY truck cab" }
+        ]
+      },
+      phone: "+260 96 6750714", whatsapp: "https://wa.me/260966750714",
       since: null, sells: true, services: true, configurator: false
     }
   ],
@@ -107,6 +135,10 @@ window.PILATUS_CONFIG = {
      makes checkout create the order as "awaiting payment" and explain the
      next step instead of taking money. */
   checkout: {
+    /* false = quote-led store (scope: online payment is an optional add-on).
+       Vehicles show "Request a quote" and "Talk to sales"; the cart and
+       checkout stay in the code, ready to switch on later. */
+    enabled: false,
     depositPercent: 10,        // PLACEHOLDER: confirm deposit policy with Pilatus
     holdHours: 48,             // vehicle is held for this long while payment is pending
     payments: {

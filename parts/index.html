@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en-ZM">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0b0b">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/css/main.css">
+<title>Parts catalogue | Pilatus Zambia</title>
+<meta name="description" content="Search genuine vehicle parts at Pilatus Engineering, Lusaka. See stock status, request a parts quote or talk to the parts team.">
+<link rel="canonical" href="https://www.pilatus.co.zm/parts/">
+</head>
+<body data-page="parts" data-root="../" data-nav-solid="1">
+<main id="main">
+  <section class="shop-head">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="../">Home</a><span aria-hidden="true">/</span><span>Parts</span></nav>
+      <h1 class="h2">Parts catalogue</h1>
+      <p class="lead" style="margin:.5rem 0 0;max-width:60ch">Search genuine parts, check stock and ask the parts team for a quote. Sold-out parts stay listed so you can ask when they're back.</p>
+      <div class="search-card flat">
+        <form class="pbar" id="parts-q" role="search" aria-label="Search parts" novalidate>
+          <div class="sf sf-q"><label for="pq">Search</label><input id="pq" name="q" type="search" placeholder="Part name or number"></div>
+          <div class="sf"><label for="pb">Make</label><select id="pb" name="brand"></select></div>
+          <div class="sf"><label for="pc">Category</label><select id="pc" name="cat"></select></div>
+          <label class="pcheck"><input type="checkbox" name="instock"> In stock only</label>
+        </form>
+      </div>
+    </div>
+  </section>
+  <section class="section" style="padding-top:clamp(1.5rem,3vw,2.5rem)">
+    <div class="wrap">
+      <p class="note" style="margin:0 0 1.25rem"><b>Sample catalogue:</b> these parts and stock levels are examples to show how the catalogue works. Live stock will come from the Pilatus inventory system (Arbor / Sage) once it is connected.</p>
+      <div class="row-between" style="margin-bottom:1rem"><span class="muted" data-parts-count></span><span class="muted small">Parts team: <a href="tel:+260960310915"><b>+260 960 310 915</b></a> · <a href="mailto:parts@pilatus.co.zm">parts@pilatus.co.zm</a></span></div>
+      <div class="pgrid" data-parts aria-live="polite"></div>
+    </div>
+  </section>
+</main>
+<script src="../assets/js/config.js"></script>
+<script src="../assets/js/seed-inventory.js"></script>
+<script src="../assets/js/parts-sample.js"></script>
+<script src="../assets/js/api.js"></script>
+<script src="../assets/js/app.js"></script>
+<script src="../assets/js/pages.js"></script>
+</body>
+</html>

@@ -38,7 +38,10 @@
   const money = (v, cur = "USD") => v == null ? null : new Intl.NumberFormat("en-US", { style: "currency", currency: cur, maximumFractionDigits: 0 }).format(v);
   const priceHTML = (v) => v.price == null ? `<span class="price por">Price on request</span>` : `<span class="price">${money(v.price, v.currency)}</span>`;
   const condLabel = (c) => ({ new: "New", "pre-owned": "Pre-owned" }[c] || null);
-  const availLabel = (a) => ({ available: "In stock", reserved: "On hold", sold: "Sold" }[a] || a);
+  const availLabel = (a) => ({ available: "In stock", reserved: "On hold", sold: "Sold", order: "Enquire" }[a] || a);
+  const SHOP = !!(C.checkout && C.checkout.enabled); // false = quote-led store
+  const can3D = (v) => { const b = brand(v.brand); return !!(b && b.configurator); };
+  const salesTel = (v) => { const b = v && brand(v.brand); return (b && b.phone) || C.company.phone; };
 
   const ic = (d, w = 20, sw = 1.6) => `<svg width="${w}" height="${w}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
   const I = {
@@ -87,12 +90,14 @@
         <div class="vcard-top"><span class="brandname">${esc(brandName(v.brand))}</span><span class="ref">${esc(v.sku || "")}</span></div>
         <h3><a href="${vurl(v)}">${esc(v.title)}</a></h3>
         <div class="specs">${specList(v).map((s) => `<span>${esc(s)}</span>`).join("")}</div>
-        <a class="v3d" href="${href("configurator/", "?vehicle=" + encodeURIComponent(v.id))}">${I.cube || ""}Customise in 3D</a>
+        ${can3D(v) ? `<a class="v3d" href="${href("configurator/", "?vehicle=" + encodeURIComponent(v.id))}">${I.cube || ""}Customise in 3D</a>` : `<span class="v3d" aria-hidden="true" style="visibility:hidden">${I.cube || ""}</span>`}
         <div class="vcard-foot">
           <div class="pblock"><span class="plabel">Price</span>${priceHTML(v)}</div>
-          <div class="vactions">
+          <div class="vactions">${!SHOP ? `
+            <a class="btn-icon" href="tel:${salesTel(v).replace(/\s/g, "")}" aria-label="Talk to sales" title="Talk to sales">${I.phone}</a>
+            <button class="btn btn-primary btn-sm" data-quote="${esc(v.id)}" ${v.availability === "sold" ? "disabled" : ""}>${v.availability === "sold" ? "Sold" : "Request a quote"}</button>` : `
             <button class="btn-icon" data-cart-add="${esc(v.id)}" aria-label="${inCart ? "In your cart" : "Add to cart"}" title="${inCart ? "In your cart" : "Add to cart"}" ${!ok ? "disabled" : ""} aria-pressed="${inCart}">${inCart ? I.check.replace(/26/g, "18") : I.cartPlus}</button>
-            <button class="btn btn-primary btn-sm" data-buy="${esc(v.id)}" ${!ok ? "disabled" : ""}>${ok ? "Buy now" : availLabel(v.availability)}</button>
+            <button class="btn btn-primary btn-sm" data-buy="${esc(v.id)}" ${!ok ? "disabled" : ""}>${ok ? "Buy now" : availLabel(v.availability)}</button>`}
           </div>
         </div>
       </div>
@@ -100,6 +105,8 @@
   }
   // Card buttons (delegated so they work for any card rendered later)
   document.addEventListener("click", async (e) => {
+    const q = e.target.closest("[data-quote]");
+    if (q) { e.preventDefault(); const qv = await api.vehicle(q.dataset.quote); return qv && openEnquiry({ type: "quote", vehicle: qv }); }
     const add = e.target.closest("[data-cart-add]"), buy = e.target.closest("[data-buy]");
     if (!add && !buy) return;
     e.preventDefault();
@@ -127,15 +134,16 @@
     const curPrice = PRICE_RANGES.findIndex(([a, b]) => a === (qs.get("min") || "") && b === (qs.get("max") || ""));
     el.innerHTML = `<form class="sbar" role="search" aria-label="Find a vehicle" novalidate>
       <div class="sf"><label for="sb-make">Make</label><select id="sb-make" name="brand">${opt("", "Any make")}${makes.map((m) => opt(m, brandName(m), qs.get("brand"))).join("")}</select></div>
-      <div class="sf"><label for="sb-price">Price</label><select id="sb-price" name="price">${PRICE_RANGES.map(([, , l], i) => opt(i, l, curPrice < 0 ? 0 : curPrice)).join("")}</select></div>
       <div class="sf"><label for="sb-type">Type</label><select id="sb-type" name="body">${opt("", "Any type")}${uniq("body").sort().map((b) => opt(b, b, qs.get("body"))).join("")}</select></div>
+      <div class="sf"><label for="sb-fuel">Engine</label><select id="sb-fuel" name="fuel">${opt("", "Any engine")}${uniq("fuel").sort().map((b) => opt(b, b, qs.get("fuel"))).join("")}</select></div>
       <div class="sf sf-year"><label for="sb-y0">Year</label><div class="yr2"><select id="sb-y0" name="ymin" aria-label="Year from">${opt("", "From")}${years.map((y) => opt(y, y, qs.get("ymin"))).join("")}</select><span aria-hidden="true">–</span><select id="sb-y1" name="ymax" aria-label="Year to">${opt("", "To")}${years.map((y) => opt(y, y, qs.get("ymax"))).join("")}</select></div></div>
+      <div class="sf"><label for="sb-price">Price</label><select id="sb-price" name="price">${PRICE_RANGES.map(([, , l], i) => opt(i, l, curPrice < 0 ? 0 : curPrice)).join("")}</select></div>
       <div class="sbar-go"><button class="btn btn-primary" type="submit">${I.search} <span>Search</span></button></div>
     </form>`;
     const f = $("form", el);
     const params = () => {
       const p = new URLSearchParams(); const [mn, mx] = PRICE_RANGES[+f.price.value || 0];
-      [["brand", f.brand.value], ["body", f.body.value], ["min", mn], ["max", mx], ["ymin", f.ymin.value], ["ymax", f.ymax.value]].forEach(([k, v]) => v && p.set(k, v));
+      [["brand", f.brand.value], ["body", f.body.value], ["fuel", f.fuel.value], ["min", mn], ["max", mx], ["ymin", f.ymin.value], ["ymax", f.ymax.value]].forEach(([k, v]) => v && p.set(k, v));
       return p;
     };
     f.addEventListener("submit", (e) => { e.preventDefault(); const p = params(); onSearch ? onSearch(p) : go("vehicles/", p.toString() ? "?" + p : ""); });
@@ -150,10 +158,10 @@
     ["Vehicles", "vehicles/", "", "vehicles"],
     ["Mazda", "mazda/", "", "mazda"],
     ["BYD", "byd/", "", "byd"],
-    ["BMW", "bmw/", "", "bmw"],
-    ["Saurer", "saurer/", "", "saurer"],
+    ["SANY", "sany/", "", "sany"],
     ["Configurator", "configurator/", "", "configurator"],
-    ["Service & Parts", "services/", "", "services"]
+    ["Service", "services/", "", "services"],
+    ["Parts", "parts/", "", "parts"]
   ];
   const isCur = (k) => pageKey === k || (page === "vehicle" && k === "vehicles");
 
@@ -165,7 +173,7 @@
       <nav class="nav-links" aria-label="Primary">${navLinks.map(([l, p, q, k]) => `<a href="${href(p, q)}" ${isCur(k) ? 'aria-current="page"' : ""}>${l}</a>`).join("")}</nav>
       <div class="nav-actions">
         <button class="btn btn-ghost btn-sm" type="button" data-enquire="test-drive">Book a test drive</button>
-        <button class="icon-btn" type="button" data-cart-open aria-label="Open cart">${I.cart}<span class="badge-count" data-cart-count>0</span></button>
+        <button class="icon-btn" type="button" data-cart-open aria-label="Open cart" ${SHOP ? "" : "hidden"}>${I.cart}<span class="badge-count" data-cart-count>0</span></button>
         <button class="icon-btn burger" type="button" aria-label="Menu" aria-expanded="false"><span><span></span><span></span></span></button>
       </div></div>`;
     body.prepend(nav);
@@ -188,7 +196,7 @@
     // footer
     const f = document.createElement("footer");
     f.className = "footer"; f.id = "footer";
-    const shop = [["All vehicles", ""], ["New vehicles", "?condition=new"], ["Pre-owned", "?condition=pre-owned"], ...C.brands.map((b) => [b.name, "?brand=" + b.slug])];
+    const shop = [["All vehicles", ""], ["New vehicles", "?condition=new"], ["Pre-owned", "?condition=pre-owned"], ...C.brands.filter((b) => b.site !== false).map((b) => [b.name, "?brand=" + b.slug])];
     f.innerHTML = `<div class="wrap">
       <div class="footer-top">
         <div class="brand-blurb">
@@ -201,10 +209,10 @@
           </div>
         </div>
         <div><h4>Shop</h4><ul>${shop.map(([l, q]) => `<li><a href="${href("vehicles/", q)}">${l}</a></li>`).join("")}</ul></div>
-        <div><h4>Services</h4><ul><li><a href="${href("services/", "#service")}">Book a service</a></li><li><a href="${href("services/", "#parts")}">Genuine parts</a></li><li><a href="${href("services/", "#bodyshop")}">Bodyshop</a></li><li><button type="button" class="linklike" data-enquire="test-drive">Book a test drive</button></li><li><button type="button" class="linklike" data-enquire="quote">Request a quotation</button></li></ul></div>
+        <div><h4>Services</h4><ul><li><a href="${href("services/", "#service")}">Book a service</a></li><li><a href="${href("parts/")}">Parts catalogue</a></li><li><a href="${href("services/", "#bodyshop")}">Bodyshop</a></li><li><button type="button" class="linklike" data-enquire="test-drive">Book a test drive</button></li><li><button type="button" class="linklike" data-enquire="quote">Request a quotation</button></li></ul></div>
         <div><h4>Contact</h4><ul><li><a href="tel:${C.company.phoneHref}">${C.company.phone}</a></li><li><a href="mailto:${C.company.email}">${C.company.email}</a></li><li>${esc(C.company.address)}</li></ul></div>
       </div>
-      <div class="footer-pay"><span>We accept</span><span class="paychip">${I.card} Card</span><span class="paychip">${I.mobile} Mobile money</span><span class="paychip">${I.bank} Bank transfer</span></div>
+      ${!SHOP ? "" : `<div class="footer-pay"><span>We accept</span><span class="paychip">${I.card} Card</span><span class="paychip">${I.mobile} Mobile money</span><span class="paychip">${I.bank} Bank transfer</span></div>`}
       <div class="footer-bottom"><span>© ${new Date().getFullYear()} ${esc(C.company.name)}. All rights reserved.</span>
         <nav aria-label="Policies"><a href="${href("policies/", "#privacy")}">Privacy policy</a><a href="${href("policies/", "#terms")}">Terms of sale</a><a href="${href("policies/", "#cookies")}">Cookies</a></nav></div>
     </div>`;
@@ -235,17 +243,20 @@
   }
 
   const SOON_INFO = {
+    parts: ["Parts", "The parts catalogue is on its way."],
     services: ["Service & Parts", "Online booking for servicing, genuine parts, bodyshop work and test drives is on its way."],
     configurator: ["3D Configurator", "Choose paint, interior, wheels and accessories on a 3D model of your next vehicle."],
     policies: ["Policies", "Our privacy policy, terms of sale and cookie policy will be published here."]
   };
   function renderSoon() {
     const b = brand(pageKey), sc = (b && b.showcase) || null;
-    const [title, text] = b ? [b.name, `The ${b.name} showroom is getting its own dedicated website. Until it opens, you can shop every ${b.name} vehicle in our online store or talk to our sales team.`] : (SOON_INFO[pageKey] || ["This page", "This page is on its way."]);
+    const [title, text] = b ? [b.name, `The ${b.name} website is being rebuilt as part of the Pilatus group. Until it opens, shop every ${b.name} vehicle in the Pilatus store, already filtered to ${b.name}, or talk to our sales team.`] : (SOON_INFO[pageKey] || ["This page", "This page is on its way."]);
     const main = $("main");
     if (main) { main.hidden = true; main.removeAttribute("id"); }
     const img = (src) => (src && !/^https?:/.test(src) ? ROOT + src : src);
     const s = document.createElement("main"); s.id = "main"; s.className = "soon" + (sc ? " soon-brand" : "");
+    if (b && b.accent) s.style.setProperty("--brand-accent", b.accent);
+    const tel = (b && b.phone) || C.company.phone;
     s.innerHTML = `${sc ? `<div class="soon-bg" aria-hidden="true"><img src="${img(sc.hero)}" alt=""></div>` : ""}
       <div class="wrap soon-inner">
       <span class="soon-pill">Coming soon</span>
@@ -253,8 +264,9 @@
       ${sc && sc.line ? `<p class="soon-line">${esc(sc.line)}</p>` : ""}
       <p class="lead">${esc(text)}</p>
       <div class="hero-ctas">
-        <a class="btn btn-primary" href="${href("vehicles/", b ? "?brand=" + b.slug : "")}">${b ? "Shop " + esc(b.name) + " vehicles" : "Shop vehicles"} ${I.arrow}</a>
-        <a class="btn btn-ghost" href="tel:${C.company.phoneHref}">${I.phone} Call ${C.company.phone}</a>
+        <a class="btn btn-primary" href="${href("vehicles/", b ? "?brand=" + b.slug : "")}">${b ? "Shop now" : "Shop vehicles"} ${I.arrow}</a>
+        <button class="btn btn-ghost" type="button" data-enquire="test-drive"${b ? ` data-brand-pick="${b.slug}"` : ""}>Book a test drive</button>
+        <a class="btn btn-ghost" href="tel:${tel.replace(/\s/g, "")}">${I.phone} ${esc(tel)}</a>
       </div>
     </div>
     ${sc && (sc.lineup || sc.gallery) ? `<div class="wrap soon-media">
@@ -344,6 +356,7 @@
       try {
         const data = Object.fromEntries(new FormData(form)); delete data.website;
         const rec = await api.submit(type, { ...data, ...extra(), page: location.pathname });
+        track("generate_lead", { form_type: type });
         await onDone(rec, data);
       } catch (err) { console.error(err); toast("That didn't go through. Please try again or call " + C.company.phone + "."); btn.disabled = false; btn.innerHTML = label; }
     });
@@ -351,23 +364,28 @@
 
   /* --------------------------- Enquiry modal ------------------------------ */
   const MODAL_TYPES = {
-    "test-drive": { title: "Book a test drive", eyebrow: "Test drive", date: true, dateLabel: "Preferred date", pick: true },
+    "test-drive": { title: "Book a test drive", eyebrow: "Test drive", date: true, time: true, dateLabel: "Preferred date", pick: true, always: true,
+      done: "We've received your test-drive request. A member of the sales team will call you to confirm the vehicle, date and time." },
     quote: { title: "Request a quotation", eyebrow: "Quotation", pick: true },
     contact: { title: "Contact our sales team", eyebrow: "Enquiry" },
+    parts: { title: "Request a parts quote", eyebrow: "Parts", done: "We've received your parts request. The parts team will confirm price and availability." },
     configuration: { title: "Request a quote for your build", eyebrow: "Custom build",
       done: "We've received your build. Our team will check which of your choices can be done on this vehicle and send you a quote, usually within one working day." }
   };
-  async function openEnquiry({ type = "contact", vehicle = null, context = null, summary = null } = {}) {
+  async function openEnquiry({ type = "contact", vehicle = null, context = null, summary = null, brandPick = null } = {}) {
     const T = MODAL_TYPES[type] || MODAL_TYPES.contact;
-    let picker = "";
-    if (T.pick && !vehicle) {
-      const vs = (await api.vehicles()).filter((v) => v.availability === "available");
-      picker = `<div class="field"><select id="e-v" name="vehicle" required><option value="">Choose a vehicle</option>${vs.map((v) => `<option value="${esc(v.id)}">${esc(v.title)}</option>`).join("")}<option value="other">Not sure yet</option></select><label for="e-v">Vehicle</label></div>`;
+    let picker = "", vs = [];
+    if (T.pick && (!vehicle || T.always)) {
+      vs = (await api.vehicles()).filter((v) => v.availability !== "sold");
+      if (brandPick) vs.sort((a, b) => (b.brand === brandPick) - (a.brand === brandPick));
+      const cur = vehicle && vehicle.id;
+      picker = `<div class="field"><select id="e-v" name="vehicle" required><option value="">Choose a vehicle</option>${vs.map((v) => `<option value="${esc(v.id)}" ${v.id === cur ? "selected" : ""}>${esc(v.title)}</option>`).join("")}<option value="other">Not sure yet</option></select><label for="e-v">Vehicle</label></div>`;
     }
+    const times = C.testDriveTimes || [];
     let dlg = $("#enquiry"); if (dlg) dlg.remove();
     dlg = document.createElement("dialog"); dlg.className = "modal"; dlg.id = "enquiry"; dlg.setAttribute("aria-labelledby", "enq-title");
     dlg.innerHTML = `<div class="modal-inner">
-      <div class="modal-head"><div><p class="eyebrow">${T.eyebrow}</p><h2 class="h3" id="enq-title">${T.title}</h2>${vehicle ? `<p class="muted" style="margin:.35rem 0 0">${esc(vehicle.title)}${vehicle.sku ? " · Ref " + esc(vehicle.sku) : ""}</p>` : ""}</div><button class="close-x" type="button" aria-label="Close" data-close>${I.close}</button></div>
+      <div class="modal-head"><div><p class="eyebrow">${T.eyebrow}</p><h2 class="h3" id="enq-title">${T.title}</h2>${vehicle && !picker ? `<p class="muted" style="margin:.35rem 0 0">${esc(vehicle.title)}${vehicle.sku ? " · Ref " + esc(vehicle.sku) : ""}</p>` : ""}</div><button class="close-x" type="button" aria-label="Close" data-close>${I.close}</button></div>
       ${summary ? `<div class="note">${summary}</div>` : ""}
       <form class="form" novalidate>
         ${picker}
@@ -375,6 +393,7 @@
         <div class="field"><input id="e-p" name="phone" type="tel" placeholder=" " required autocomplete="tel"><label for="e-p">Phone</label></div></div>
         <div class="field"><input id="e-e" name="email" type="email" placeholder=" " required autocomplete="email"><label for="e-e">Email</label></div>
         ${T.date ? `<div class="form-row"><div class="field"><input id="e-d" name="date" type="date" placeholder=" " required min="${new Date().toISOString().slice(0, 10)}"><label for="e-d">${T.dateLabel}</label></div>
+        ${T.time ? `<div class="field"><select id="e-t" name="time" required><option value="">Choose a time</option>${times.map((t) => `<option>${t}</option>`).join("")}</select><label for="e-t">Preferred time</label></div></div><div class="form-row one">` : ""}
         <div class="field"><select id="e-c" name="contact_method"><option>Phone call</option><option>WhatsApp</option><option>Email</option></select><label for="e-c">Preferred contact</label></div></div>` : ""}
         <div class="field"><textarea id="e-m" name="message" placeholder=" "></textarea><label for="e-m">Message (optional)</label></div>
         <input type="text" name="website" tabindex="-1" autocomplete="off" style="display:none">
@@ -385,7 +404,10 @@
     dlg.addEventListener("click", (e) => { if (e.target === dlg || e.target.closest("[data-close]")) dlg.close(); });
     bindForm($("form", dlg), type, (rec) => {
       $(".modal-inner", dlg).innerHTML = successHTML(rec, "Thank you", T.done || "We've received your request. A member of the Pilatus team will contact you to confirm.") + `<button class="btn btn-outline" type="button" data-close>Close</button>`;
-    }, () => ({ vehicle: vehicle ? { id: vehicle.id, sku: vehicle.sku, title: vehicle.title, brand: vehicle.brand } : null, context }));
+    }, () => {
+      const f = $("form", dlg), picked = f.vehicle && f.vehicle.value ? vs.find((x) => x.id === f.vehicle.value) : null, v = picker ? picked : vehicle;
+      return { vehicle: v ? { id: v.id, sku: v.sku, title: v.title, brand: v.brand } : (f.vehicle ? f.vehicle.value : null), context };
+    });
   }
 
   /* -------------------------------- Motion -------------------------------- */
@@ -405,14 +427,33 @@
     addEventListener("scroll", on, { passive: true }); on();
   }
 
+  /* ------------------------------ Analytics ------------------------------- */
+  // GA4 loads only when config.analytics.ga4Id is set. Events: generate_lead
+  // (every enquiry, quote, test drive, service and parts request).
+  window.dataLayer = window.dataLayer || [];
+  function track(name, params = {}) { if (window.gtag) window.gtag("event", name, params); else window.dataLayer.push({ event: name, ...params }); }
+  if (C.analytics && C.analytics.ga4Id) {
+    const s = document.createElement("script"); s.async = true; s.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(C.analytics.ga4Id); document.head.append(s);
+    window.gtag = function () { window.dataLayer.push(arguments); }; window.gtag("js", new Date()); window.gtag("config", C.analytics.ga4Id);
+  }
+
   /* --------------------------------- Boot --------------------------------- */
-  window.Pilatus = Object.assign(window.Pilatus, { $, $$, esc, href, go, fixLinks, I, card, specList, vurl, brand, brandName, money, priceHTML, condLabel, availLabel, toast, validate, liveValidate, bindForm, successHTML, openEnquiry, reveal, openCart, searchBar, soon });
+  window.Pilatus = Object.assign(window.Pilatus, { $, $$, esc, href, go, fixLinks, I, card, specList, vurl, brand, brandName, money, priceHTML, condLabel, availLabel, toast, validate, liveValidate, bindForm, successHTML, openEnquiry, reveal, openCart, searchBar, soon, track, SHOP, can3D, salesTel });
+
+  // Page load screen (see main.css): clear it once the page has loaded,
+  // and never sooner than MIN_LOAD ms after navigation started.
+  const MIN_LOAD = 700;
+  const ready = () => setTimeout(() => document.documentElement.classList.add("loaded"), Math.max(0, MIN_LOAD - performance.now()));
+  if (document.readyState === "complete") ready(); else addEventListener("load", ready, { once: true });
+  addEventListener("pageshow", (e) => { if (e.persisted) document.documentElement.classList.add("loaded"); });
 
   renderShell();
   navScroll();
   document.addEventListener("click", (e) => {
     const t = e.target.closest("[data-enquire]"); if (!t) return;
-    e.preventDefault(); openEnquiry({ type: t.dataset.enquire });
+    e.preventDefault(); openEnquiry({ type: t.dataset.enquire, brandPick: t.dataset.brandPick || null });
   });
+  // one central test-drive form: any page can open it with #book-test-drive
+  if (location.hash === "#book-test-drive") openEnquiry({ type: "test-drive" });
   requestAnimationFrame(() => reveal());
 })();

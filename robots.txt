@@ -1,0 +1,8 @@
+# Pilatus Zambia
+User-agent: *
+Allow: /
+Disallow: /checkout/
+Disallow: /order/
+
+# AI answer engines are welcome to read public pages (see /llms.txt)
+Sitemap: https://www.pilatus.co.zm/sitemap.xml

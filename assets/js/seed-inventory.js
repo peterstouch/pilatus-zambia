@@ -37,6 +37,9 @@ window.PILATUS_SEED = (function () {
     v({ id: "volvo-fm-mixer", sku: "PIL-0003", brand: "volvo", model: "FM", title: "Volvo FM Concrete Mixer", transmission: "Automatic", fuel: "Diesel", body: "Truck", price: 75000, img: "volvo-mixer" }),
     v({ id: "volvo-fl220", sku: "PIL-0004", brand: "volvo", model: "FL220", title: "Volvo FL220 18-Tonne Truck", transmission: "Manual", fuel: "Diesel", body: "Truck", price: 28000, img: "volvo-fl220", features: ["18-tonne load", "6-speed manual"] }),
     v({ id: "puch-game-viewer", sku: "PIL-0007", brand: "puch", model: "G-Class", title: "Puch Game Viewer", transmission: "Automatic", fuel: "Petrol", engine: "2.3L", body: "Specialist", price: 19250, img: "puch" }),
+    // SANY: models listed on sanytrucks.pilatus.co.zm. Stock and prices to be confirmed by Pilatus.
+    v({ id: "sany-tractor-6x4", sku: "PIL-SANY-01", brand: "sany", model: "Tractor head", title: "SANY 6x4 Diesel Tractor Head", condition: "new", fuel: "Diesel", body: "Truck", availability: "order", img: "sany-tractor", featured: true, features: ["6x4 heavy commercial tractor", "High-roof and low-roof cabs listed"] }),
+    v({ id: "sany-light-ev", sku: "PIL-SANY-02", brand: "sany", model: "Light truck", title: "SANY 6-Ton Electric Light Truck", condition: "new", fuel: "Electric", body: "Truck", availability: "order", img: "sany-light-truck", features: ["106 kWh battery (as listed by Pilatus SANY)"] }),
     v({ id: "steyr-ambulance", sku: "PIL-0008", brand: "steyr-daimler", model: "G-Class", title: "Steyr-Daimler Ambulance", transmission: "Automatic", fuel: "Petrol", engine: "2.3L", body: "Specialist", price: 24500, img: "steyr" })
   ];
 })();

@@ -19,7 +19,7 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"AutoDealer","name":"Pilatus Engineering Company Limited","url":"https://www.pilatus.co.zm/","telephone":"+260572888680","email":"salesone@pilatus.co.zm","foundingDate":"1981","logo":"https://www.pilatus.co.zm/wp-content/uploads/2026/07/PEM-LOGO.png",
  "address":{"@type":"PostalAddress","streetAddress":"Plot 2319M Leopards Hill Road","addressLocality":"Lusaka","addressCountry":"ZM"},
- "brand":[{"@type":"Brand","name":"Mazda"},{"@type":"Brand","name":"BYD"},{"@type":"Brand","name":"BMW"},{"@type":"Brand","name":"Saurer"}],
+ "brand":[{"@type":"Brand","name":"Mazda"},{"@type":"Brand","name":"BYD"},{"@type":"Brand","name":"SANY"}],
  "sameAs":["https://www.facebook.com/Pilatusengineering/","https://www.instagram.com/pilatus_zambia","https://x.com/PilatusZambia"]}
 </script>
 </head>
@@ -31,10 +31,10 @@
     <div class="hero-media"><img src="assets/img/v/hero-bt50.jpg" alt="Mazda BT-50 driving on a dirt road in Zambia" fetchpriority="high"></div>
     <div class="wrap hero-content">
       <h1 data-reveal>Drive your next vehicle home.</h1>
-      <p class="hero-sub" data-reveal style="--d:.05s">New and pre-owned vehicles from Mazda, BYD, BMW and Saurer.<span class="hs-more"> Buy online and pay by card, mobile money or bank transfer.</span></p>
+      <p class="hero-sub" data-reveal style="--d:.05s">New and pre-owned vehicles from Mazda, BYD and SANY Trucks.<span class="hs-more"> Request a quote, book a test drive or talk to our sales team.</span></p>
       <div class="hero-ctas" data-reveal style="--d:.1s">
         <a class="btn btn-primary" href="vehicles/">Shop vehicles <span class="arr">→</span></a>
-        <a class="btn btn-ghost" href="#brands">Our brands</a>
+        <button class="btn btn-ghost" type="button" data-enquire="test-drive">Book a test drive</button>
       </div>
     </div>
   </section>
@@ -54,8 +54,8 @@
   <section class="section dark" id="brands" aria-labelledby="brands-h">
     <div class="wrap">
       <div class="sec-head">
-        <div class="stack"><p class="eyebrow">Our brands</p><h2 class="h2" id="brands-h">Four brands. One showroom.</h2></div>
-        <p class="lead">Every brand draws on the same Pilatus stock, cart and after-sales team.</p>
+        <div class="stack"><p class="eyebrow">The Pilatus group</p><h2 class="h2" id="brands-h">Three brands. One Pilatus.</h2></div>
+        <p class="lead">Each brand has its own site. Every vehicle, test drive and service booking runs through Pilatus.</p>
       </div>
       <div class="brands" data-reveal="fade">
         <article class="brand-panel" data-b="mazda">
@@ -72,19 +72,19 @@
               <div class="bp-more"><div><p>Electric and plug-in hybrid vehicles, from the Atto 3 to the Shark 6, with EV battery support.</p><span class="bp-cta"><i>→</i> Visit BYD</span></div></div></div></div>
           <a class="bp-link" href="byd/" aria-label="Visit the BYD showroom"></a>
         </article>
-        <article class="brand-panel" data-b="bmw">
-          <img src="assets/img/t/bmw-po.jpg" alt="" loading="lazy">
-          <div class="bp-inner"><div class="bp-top"><span>03</span><span data-count-brand="bmw"></span></div>
-            <div><h3 class="bp-name">BMW</h3><p class="bp-tagline">BMW expertise since 1983.</p>
-              <div class="bp-more"><div><p>BMW servicing, repairs and genuine parts, plus selected pre-owned BMWs.</p><span class="bp-cta"><i>→</i> Visit BMW</span></div></div></div></div>
-          <a class="bp-link" href="bmw/" aria-label="Visit the BMW showroom"></a>
+        <article class="brand-panel" data-b="sany">
+          <img src="assets/img/brands/sany-tractor.jpg" alt="" loading="lazy">
+          <div class="bp-inner"><div class="bp-top"><span>03</span><span data-count-brand="sany"></span></div>
+            <div><h3 class="bp-name">SANY</h3><p class="bp-tagline">Built for Zambia. Backed by Pilatus.</p>
+              <div class="bp-more"><div><p>Diesel and electric trucks for mining, construction, logistics, agriculture and fleets.</p><span class="bp-cta"><i>→</i> Visit SANY Trucks</span></div></div></div></div>
+          <a class="bp-link" href="sany/" aria-label="Visit SANY Trucks by Pilatus"></a>
         </article>
-        <article class="brand-panel" data-b="saurer">
-          <img src="assets/img/v/saurer-10dm.jpg" alt="" loading="lazy">
-          <div class="bp-inner"><div class="bp-top"><span>04</span><span data-count-brand="saurer"></span></div>
-            <div><h3 class="bp-name">Saurer</h3><p class="bp-tagline">Swiss specialist trucks.</p>
-              <div class="bp-more"><div><p>4×4 and 6×6 Swiss Army trucks, available in Zambia exclusively through Pilatus.</p><span class="bp-cta"><i>→</i> Visit Saurer</span></div></div></div></div>
-          <a class="bp-link" href="saurer/" aria-label="Visit the Saurer showroom"></a>
+        <article class="brand-panel" data-b="service">
+          <img src="assets/img/v/facility.jpg" alt="" loading="lazy">
+          <div class="bp-inner"><div class="bp-top"><span>04</span><span>All brands</span></div>
+            <div><h3 class="bp-name">Service &amp; Parts</h3><p class="bp-tagline">After-sales for every brand, run from Pilatus.</p>
+              <div class="bp-more"><div><p>Servicing, bodyshop, genuine parts and test drives, booked here for every brand in the group.</p><span class="bp-cta"><i>→</i> Book a service</span></div></div></div></div>
+          <a class="bp-link" href="services/" aria-label="Service and parts at Pilatus"></a>
         </article>
       </div>
     </div>
@@ -105,20 +105,6 @@
         <button type="button" role="tab" data-f="truck" aria-selected="false">Trucks</button>
       </div>
       <div class="vgrid" data-featured aria-live="polite"></div>
-    </div>
-  </section>
-
-  <!-- TYPES -->
-  <section class="section" aria-labelledby="type-h">
-    <div class="wrap">
-      <div class="sec-head"><div class="stack"><p class="eyebrow">Browse</p><h2 class="h2" id="type-h">Shop by type</h2></div></div>
-      <div class="types">
-        <a class="type t-big" href="vehicles/?body=Pickup" data-reveal><img src="assets/img/t/bt50-diesel.jpg" alt="" loading="lazy"><div><h3>Pickups</h3><span data-count-type="body:Pickup"></span></div></a>
-        <a class="type" href="vehicles/?fuel=Electric,Plug-in%20hybrid" data-reveal style="--d:.05s"><img src="assets/img/t/atto3.jpg" alt="" loading="lazy"><div><h3>Electric &amp; hybrid</h3><span>BYD range</span></div></a>
-        <a class="type" href="vehicles/?body=SUV,Sedan" data-reveal style="--d:.1s"><img src="assets/img/t/byd-ev.jpg" alt="" loading="lazy"><div><h3>SUVs &amp; cars</h3><span>City and family</span></div></a>
-        <a class="type" href="vehicles/?body=Truck,Specialist" data-reveal style="--d:.15s"><img src="assets/img/t/unimog.jpg" alt="" loading="lazy"><div><h3>Trucks &amp; specialist</h3><span>Unimog, Saurer, Volvo</span></div></a>
-        <a class="type" href="vehicles/?condition=pre-owned" data-reveal style="--d:.2s"><img src="assets/img/t/bmw-po.jpg" alt="" loading="lazy"><div><h3>Pre-owned</h3><span>Selected used vehicles</span></div></a>
-      </div>
     </div>
   </section>
 
@@ -188,14 +174,30 @@
   <!-- SERVICES -->
   <section class="section bone" aria-labelledby="svc-h">
     <div class="wrap">
-      <div class="sec-head"><div class="stack"><p class="eyebrow">After-sales</p><h2 class="h2" id="svc-h">Looking after your vehicle</h2></div><p class="lead">Online booking is coming soon. Call us to book today.</p></div>
+      <div class="sec-head"><div class="stack"><p class="eyebrow">After-sales</p><h2 class="h2" id="svc-h">Looking after your vehicle</h2></div><a class="btn btn-outline btn-sm" href="services/">Book a service →</a></div>
       <div class="svc-cards">
         <div class="scard" data-reveal><span class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14.7 6.3a4 4 0 00-5.3 5.3L3 18l3 3 6.4-6.4a4 4 0 005.3-5.3l-2.6 2.6-2.4-.6-.6-2.4 2.6-2.6z"/></svg></span><h3>Servicing</h3><p>BMW, Mazda and BYD servicing, repairs and diagnostics.</p><a href="tel:+260974513406">+260 974 513 406</a></div>
-        <div class="scard" data-reveal style="--d:.05s"><span class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></span><h3>Genuine parts</h3><p>In-stock parts and special orders from trusted suppliers.</p><a href="tel:+260960310915">+260 960 310 915</a></div>
+        <div class="scard" data-reveal style="--d:.05s"><span class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1L7 17M17 7l2.1-2.1"/></svg></span><h3>Genuine parts</h3><p>Search parts and stock, or order what you need.</p><a href="parts/">Parts catalogue →</a></div>
         <div class="scard" data-reveal style="--d:.1s"><span class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="7" y="9" width="8" height="12" rx="1.5"/><path d="M9 9V6h4v3M15 5h2M17 3v4M19 4h1M19 6h1"/></svg></span><h3>Bodyshop</h3><p>Panel beating, spray painting, chassis straightening and welding.</p><a href="mailto:servicemanager@pilatus.co.zm">servicemanager@pilatus.co.zm</a></div>
         <div class="scard" data-reveal style="--d:.15s"><span class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg></span><h3>Batteries &amp; tyres</h3><p>Car batteries, BYD EV battery checks and premium tyres.</p><a href="tel:+260957682392">+260 957 682 392</a></div>
       </div>
     </div>
+  </section>
+
+  <!-- FAQ (also published as FAQPage structured data for search and AI answers) -->
+  <section class="section" id="faq" aria-labelledby="faq-h">
+    <div class="wrap faq">
+      <div class="stack"><p class="eyebrow">Questions</p><h2 class="h2" id="faq-h">Good to know</h2><p class="lead">Quick answers about buying, test drives, servicing and parts.</p></div>
+      <div class="faq-list" data-reveal>
+        <details class="faq-item" open><summary>How do I buy a vehicle from Pilatus?</summary><p>Find the vehicle in the Pilatus store and choose Request a quote, or call vehicle sales on +260 953 657 035. Our sales team replies with the price, availability and next steps. No payment is taken online.</p></details>
+        <details class="faq-item"><summary>Can I book a test drive online?</summary><p>Yes. Use Book a test drive on any page or vehicle, choose the vehicle, date and time, and the sales team will call you to confirm.</p></details>
+        <details class="faq-item"><summary>Which brands does Pilatus sell?</summary><p>Pilatus holds the Mazda franchise in Zambia (since 1999) and sells BYD electric vehicles and SANY trucks, along with selected pre-owned and specialist vehicles.</p></details>
+        <details class="faq-item"><summary>Can I service my vehicle at Pilatus?</summary><p>Yes. The Pilatus workshop on Leopards Hill Road handles servicing, repairs, diagnostics and bodyshop work. Book online or call the service advisor on +260 974 513 406.</p></details>
+        <details class="faq-item"><summary>Do you sell genuine parts?</summary><p>Yes. Search the parts catalogue or contact the parts team on +260 960 310 915 or parts@pilatus.co.zm. Parts that are not in stock can be ordered.</p></details>
+        <details class="faq-item"><summary>Where is Pilatus?</summary><p>Plot 2319M Leopards Hill Road, Lusaka, Zambia. Main line +260 572 888 680.</p></details>
+      </div>
+    </div>
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I buy a vehicle from Pilatus?", "acceptedAnswer": {"@type": "Answer", "text": "Find the vehicle in the Pilatus store and choose Request a quote, or call vehicle sales on +260 953 657 035. Our sales team replies with the price, availability and next steps. No payment is taken online."}}, {"@type": "Question", "name": "Can I book a test drive online?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Use Book a test drive on any page or vehicle, choose the vehicle, date and time, and the sales team will call you to confirm."}}, {"@type": "Question", "name": "Which brands does Pilatus sell?", "acceptedAnswer": {"@type": "Answer", "text": "Pilatus holds the Mazda franchise in Zambia (since 1999) and sells BYD electric vehicles and SANY trucks, along with selected pre-owned and specialist vehicles."}}, {"@type": "Question", "name": "Can I service my vehicle at Pilatus?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The Pilatus workshop on Leopards Hill Road handles servicing, repairs, diagnostics and bodyshop work. Book online or call the service advisor on +260 974 513 406."}}, {"@type": "Question", "name": "Do you sell genuine parts?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Search the parts catalogue or contact the parts team on +260 960 310 915 or parts@pilatus.co.zm. Parts that are not in stock can be ordered."}}, {"@type": "Question", "name": "Where is Pilatus?", "acceptedAnswer": {"@type": "Answer", "text": "Plot 2319M Leopards Hill Road, Lusaka, Zambia. Main line +260 572 888 680."}}]}</script>
   </section>
 
   <!-- CONTACT -->

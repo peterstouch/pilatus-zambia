@@ -13,7 +13,7 @@
 
   /* ---------------------- Catalogue with filters -------------------------- */
   const GROUPS = [
-    ["brand", "Make"], ["model", "Model"], ["condition", "Condition"], ["body", "Type"], ["fuel", "Fuel"],
+    ["brand", "Make"], ["model", "Model"], ["condition", "Condition"], ["body", "Type"], ["fuel", "Engine type"], ["engine", "Engine size"],
     ["transmission", "Transmission"], ["availability", "Availability"]
   ];
   const label = (k, v) => k === "brand" ? P.brandName(v) : k === "condition" ? P.condLabel(v) : k === "availability" ? P.availLabel(v) : v;
@@ -170,9 +170,9 @@
     if (!v) { mount(root, `<div class="no-results" style="margin-top:2rem">${I.car}<h2 class="h3">Vehicle not found</h2><p style="margin:0">It may have been sold or the link is incorrect.</p><a class="btn btn-primary" href="${href("vehicles/")}">Browse all vehicles</a></div>`); $("[data-related]").closest("section").remove(); return; }
     document.title = `${v.title} | Pilatus Zambia`;
     $("[data-crumb]").textContent = v.title;
-    const specs = [["Make", P.brandName(v.brand)], ["Model", v.model], ["Year", v.year], ["Condition", P.condLabel(v.condition)], ["Mileage", v.mileage === 0 ? "0 km" : v.mileage ? v.mileage.toLocaleString() + " km" : null], ["Transmission", v.transmission], ["Fuel", v.fuel], ["Engine", v.engine], ["Type", v.body], ["Steering", v.steering], ["Exterior colour", v.exterior], ["Interior colour", v.interior], ["Stock no.", v.sku]];
+    const specs = [["Make", P.brandName(v.brand)], ["Model", v.model], ["Year", v.year], ["Condition", P.condLabel(v.condition)], ["Mileage", v.mileage === 0 ? "0 km" : v.mileage ? v.mileage.toLocaleString() + " km" : null], ["Transmission", v.transmission], ["Fuel", v.fuel], ["Engine", v.engine], ["Type", v.body], ["Exterior colour", v.exterior], ["Interior colour", v.interior], ["Stock no.", v.sku]];
     const ok = v.availability === "available", inCart = api.cart.has(v.id);
-    const dep = C.checkout.depositPercent;
+    const dep = C.checkout.depositPercent, SHOP = P.SHOP;
     mount(root, `<div class="vd">
       <div class="vd-main">
         <div class="gallery" data-reveal="fade"><div class="main"><span class="img-fallback">Image coming soon</span><img src="${esc(v.image)}" alt="${esc(v.title)}" onerror="this.remove()"><div class="tags">${P.condLabel(v.condition) ? `<span class="tag">${P.condLabel(v.condition)}</span>` : ""}<span class="tag dot ${v.availability}">${P.availLabel(v.availability)}</span></div></div></div>
@@ -182,16 +182,18 @@
       </div>
       <aside class="buy" data-reveal>
         <div><p class="eyebrow">${esc(P.brandName(v.brand))}${v.year ? " · " + v.year : ""} · ${esc(v.sku || "")}</p><h1>${esc(v.title)}</h1></div>
-        <div class="buy-price"><span class="plabel">Price</span>${P.priceHTML(v)}${v.price != null ? `<span class="muted small">or ${P.money(Math.round(v.price * dep / 100))} deposit (${dep}%) to secure it</span>` : ""}</div>
-        <div class="stock-line"><span class="tag dot ${v.availability}">${P.availLabel(v.availability)}</span><span class="muted small">${ok ? "Ready for collection in Lusaka" : "On hold while a payment is completed"}</span></div>
-        <div class="buy-ctas">
+        <div class="buy-price"><span class="plabel">Price</span>${P.priceHTML(v)}${SHOP && v.price != null ? `<span class="muted small">or ${P.money(Math.round(v.price * dep / 100))} deposit (${dep}%) to secure it</span>` : ""}</div>
+        <div class="stock-line"><span class="tag dot ${v.availability}">${P.availLabel(v.availability)}</span><span class="muted small">${ok ? "Ready for collection in Lusaka" : v.availability === "order" ? "Our sales team will confirm stock and lead time" : v.availability === "sold" ? "This vehicle has been sold" : "On hold for another customer"}</span></div>
+        <div class="buy-ctas">${!SHOP ? `
+          <button type="button" class="btn btn-primary btn-block btn-lg" data-act="quote" ${v.availability === "sold" ? "disabled" : ""}>Request a quote</button>
+          <button type="button" class="btn btn-outline btn-block" data-act="test-drive">Book a test drive</button>` : `
           <button type="button" class="btn btn-primary btn-block btn-lg" data-buy="${esc(v.id)}" ${ok ? "" : "disabled"}>${I.lock} Buy now</button>
-          <button type="button" class="btn btn-outline btn-block" data-cart-add="${esc(v.id)}" ${ok ? "" : "disabled"}>${inCart ? "In your cart" : "Add to cart"}</button>
-          <a class="cust3d" href="${href("configurator/", "?vehicle=" + encodeURIComponent(v.id))}"><span class="ci">${I.cube}</span><span><b>Customise in 3D</b><small>Paint, wheels, tyres, seats, mirrors and more. Get a quote for your build.</small></span><span class="arr" aria-hidden="true">→</span></a>
-          <div class="row2"><button type="button" class="btn btn-ghost-dark btn-sm" data-act="test-drive">Book a test drive</button><button type="button" class="btn btn-ghost-dark btn-sm" data-act="contact">Ask a question</button></div>
+          <button type="button" class="btn btn-outline btn-block" data-cart-add="${esc(v.id)}" ${ok ? "" : "disabled"}>${inCart ? "In your cart" : "Add to cart"}</button>`}
+          ${P.can3D(v) ? `<a class="cust3d" href="${href("configurator/", "?vehicle=" + encodeURIComponent(v.id))}"><span class="ci">${I.cube}</span><span><b>Customise in 3D</b><small>Paint, wheels, tyres, seats, mirrors and more. Get a quote for your build.</small></span><span class="arr" aria-hidden="true">→</span></a>` : ""}
+          <div class="row2">${SHOP ? `<button type="button" class="btn btn-ghost-dark btn-sm" data-act="test-drive">Book a test drive</button>` : `<a class="btn btn-ghost-dark btn-sm" href="tel:${P.salesTel(v).replace(/\s/g, "")}">${I.phone} Talk to sales</a>`}<button type="button" class="btn btn-ghost-dark btn-sm" data-act="contact">Ask a question</button></div>
         </div>
         <ul class="assure">
-          <li>${I.card}<span><b>Pay your way</b> Card, mobile money or bank transfer</span></li>
+          ${SHOP ? `<li>${I.card}<span><b>Pay your way</b> Card, mobile money or bank transfer</span></li>` : `<li>${I.check.replace(/26/g, "22")}<span><b>No payment online</b> Our sales team prepares your quote and finance options</span></li>`}
           <li>${I.shield}<span><b>Buy with confidence</b> Sold and supported by Pilatus since 1981</span></li>
           <li>${I.pin}<span><b>Collect or deliver</b> Collect in Lusaka or ask about delivery</span></li>
         </ul>
@@ -330,6 +332,36 @@
     const fe = $("[data-featured]"); if (fe) { const list = await api.vehicles({ brand: brandSlug }); mount(fe, list.slice(0, 3).map(P.card).join("")); }
     const cat = $("[data-catalogue]"); if (cat) mountCatalogue(cat, { lockBrand: brandSlug, syncURL: false });
   }
+  /* --------------------------------- PARTS -------------------------------- */
+  async function parts() {
+    const all = window.PILATUS_PARTS || [], root = $("[data-parts]"), form = $("#parts-q");
+    const qs = new URLSearchParams(location.search);
+    const brands = [...new Set(all.flatMap((p) => p.fits))].sort();
+    const cats = [...new Set(all.map((p) => p.cat))].sort();
+    form.brand.innerHTML = `<option value="">All makes</option>` + brands.map((b) => `<option value="${P.esc(b)}">${P.esc(P.brandName(b))}</option>`).join("");
+    form.cat.innerHTML = `<option value="">All categories</option>` + cats.map((c) => `<option>${P.esc(c)}</option>`).join("");
+    form.q.value = qs.get("q") || ""; form.brand.value = qs.get("brand") || ""; form.cat.value = qs.get("cat") || "";
+    const STOCK = { in: ["In stock", "available"], low: ["Low stock", "reserved"], out: ["Sold out", "sold"] };
+    const draw = () => {
+      const q = form.q.value.trim().toLowerCase(), b = form.brand.value, c = form.cat.value, only = form.instock.checked;
+      const list = all.filter((p) => (!q || (p.name + " " + p.sku + " " + p.cat).toLowerCase().includes(q)) && (!b || p.fits.includes(b)) && (!c || p.cat === c) && (!only || p.stock !== "out"));
+      $("[data-parts-count]").textContent = `${list.length} part${list.length === 1 ? "" : "s"}`;
+      root.innerHTML = list.length ? list.map((p) => `<article class="pcard${p.stock === "out" ? " is-out" : ""}">
+        <div class="pc-top"><span class="tag dot ${STOCK[p.stock][1]}">${STOCK[p.stock][0]}</span><span class="ref">${P.esc(p.sku)}</span></div>
+        <h3>${P.esc(p.name)}</h3>
+        <p class="muted small">${P.esc(p.cat)} · Fits ${p.fits.map(P.brandName).map(P.esc).join(", ")}</p>
+        <div class="pc-foot"><button class="btn btn-sm ${p.stock === "out" ? "btn-outline" : "btn-primary"}" type="button" data-part="${P.esc(p.sku)}">${p.stock === "out" ? "Ask when it's back" : "Request a quote"}</button></div>
+      </article>`).join("") : `<div class="no-results">${I.wrench}<h2 class="h3">No parts match</h2><p style="margin:0">Try another search, or ask the parts team. They can order what is not listed.</p></div>`;
+    };
+    form.addEventListener("input", draw); form.addEventListener("submit", (e) => { e.preventDefault(); draw(); });
+    root.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-part]"); if (!btn) return;
+      const p = all.find((x) => x.sku === btn.dataset.part);
+      P.openEnquiry({ type: "parts", summary: `<b>${P.esc(p.name)}</b><br><span class="small">${P.esc(p.sku)} · ${STOCK[p.stock][0]}</span>`, context: { part: p } });
+    });
+    draw();
+  }
+
   async function services() {
     const tabs = $$(".svc-tabs [role=tab]");
     const show = (id) => { if (!document.getElementById(id)) id = "service"; tabs.forEach((t) => t.setAttribute("aria-selected", t.dataset.tab === id)); $$(".svc-panel").forEach((p) => p.classList.toggle("on", p.id === id)); };
@@ -339,5 +371,5 @@
   }
 
   if (P.soon(brandSlug || page)) return;
-  ({ home, vehicles: catalogue, vehicle: detail, checkout, order, brand: brandPage, services }[page] || (() => {}))();
+  ({ home, vehicles: catalogue, vehicle: detail, checkout, order, brand: brandPage, services, parts }[page] || (() => {}))();
 })();

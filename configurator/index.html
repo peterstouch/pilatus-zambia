@@ -22,6 +22,8 @@
         <span class="test-flag">Test model · not the actual vehicle</span>
         <div class="cfg-vehicle"><span>You're customising</span>
           <label class="sr-only" for="cfg-vehicle">Vehicle</label><select id="cfg-vehicle"></select></div>
+        <div class="cfg-vehicle" id="cfg-variant-wrap"><span>Engine / battery variant</span>
+          <label class="sr-only" for="cfg-variant">Variant</label><select id="cfg-variant"></select></div>
       </div>
       <div class="cfg-models" role="group" aria-label="3D test model" id="models"></div>
     </div>
@@ -68,7 +70,7 @@
   const qs = new URLSearchParams(location.search);
 
   // ---- vehicle ------------------------------------------------------------
-  const all = await api.vehicles();
+  const all = (await api.vehicles()).filter(P.can3D); // brands with a configurator (Mazda, BYD)
   let vehicle = all.find((v) => v.id === qs.get("vehicle")) || all.find((v) => v.featured) || all[0];
   const sel = $("#cfg-vehicle");
   sel.innerHTML = all.map((v) => `<option value="${esc(v.id)}" ${v.id === vehicle.id ? "selected" : ""}>${esc(v.title)}</option>`).join("");
@@ -111,7 +113,7 @@
       const o = O[k], head = o.group !== last ? `<div class="grp">${esc(o.group)}</div>` : ""; last = o.group;
       const val = o.multi ? (state[k].map((id) => P3.find(k, id).name).join(", ") || "None") : P3.find(k, state[k]).name;
       return `${head}<div><span>${esc(o.label)}</span><b>${esc(val)}</b></div>`;
-    }).join("") + (state.notes ? `<div class="grp">Other requests</div><p style="margin:0;white-space:pre-wrap">${esc(state.notes)}</p>` : "");
+    }).join("").replace(/^/, `<div class="grp">Vehicle</div><div><span>Variant</span><b>${esc(vLabel(vehicle))}</b></div>`) + (state.notes ? `<div class="grp">Other requests</div><p style="margin:0;white-space:pre-wrap">${esc(state.notes)}</p>` : "");
   };
   let tab = "Exterior";
   function renderPanel() {
@@ -170,7 +172,17 @@
   // ---- vehicle switch, save, share, reset -----------------------------------
   const syncURL = () => { const u = new URL(location.href); u.searchParams.set("vehicle", vehicle.id); u.searchParams.delete("b"); u.searchParams.delete("m"); history.replaceState(null, "", u); };
   syncURL();
-  sel.addEventListener("change", () => { vehicle = all.find((v) => v.id === sel.value) || vehicle; syncURL(); if (tab === "Summary") renderPanel(); P.toast(`Now customising the ${vehicle.title}`); });
+  // Variant: the engine / battery options of the same make and model in stock
+  const vsel = $("#cfg-variant");
+  function vLabel(v) { return [v.fuel, v.engine, v.transmission, v.year].filter(Boolean).join(" · ") || "Standard"; }
+  const drawVariants = () => {
+    const vs = all.filter((x) => x.brand === vehicle.brand && x.model === vehicle.model);
+    vsel.innerHTML = vs.map((v) => `<option value="${esc(v.id)}" ${v.id === vehicle.id ? "selected" : ""}>${esc(vLabel(v))}${vs.length > 1 ? " — " + esc(v.sku || "") : ""}</option>`).join("");
+    vsel.disabled = vs.length < 2;
+  };
+  drawVariants();
+  vsel.addEventListener("change", () => { vehicle = all.find((v) => v.id === vsel.value) || vehicle; sel.value = vehicle.id; syncURL(); if (tab === "Summary") renderPanel(); P.toast(`Variant: ${vLabel(vehicle)}`); });
+  sel.addEventListener("change", () => { vehicle = all.find((v) => v.id === sel.value) || vehicle; drawVariants(); syncURL(); if (tab === "Summary") renderPanel(); P.toast(`Now customising the ${vehicle.title}`); });
   $("#save").addEventListener("click", () => { localStorage.setItem(KEY, JSON.stringify({ vehicle: vehicle.id, state, model, at: Date.now() })); P.toast("Build saved on this device"); });
   $("#share").addEventListener("click", async () => {
     const u = new URL(location.href); u.searchParams.set("vehicle", vehicle.id); u.searchParams.set("m", model); u.searchParams.set("b", encode(state));
@@ -182,8 +194,9 @@
   $("#quote").addEventListener("click", () => {
     const shot = viewer ? viewer.snapshot(560) : null;
     const rows = Object.keys(O).map((k) => { const o = O[k]; const val = o.multi ? (state[k].map((id) => P3.find(k, id).name).join(", ") || "None") : P3.find(k, state[k]).name; return `<dt>${esc(o.label)}</dt><dd>${esc(val)}</dd>`; }).join("") + (state.notes ? `<dt>Other</dt><dd style="white-space:pre-wrap">${esc(state.notes)}</dd>` : "");
-    const summary = `${shot ? `<img class="build-shot" src="${shot}" alt="Your build on the 3D test model">` : ""}<dl class="build-list">${rows}</dl><p class="small" style="margin:.75rem 0 0">Our team will confirm which options can be done on this vehicle and send you a quote.</p>`;
+    const summary = `${shot ? `<img class="build-shot" src="${shot}" alt="Your build on the 3D test model">` : ""}<dl class="build-list"><dt>Variant</dt><dd>${esc(vLabel(vehicle))}</dd>${rows}</dl><p class="small" style="margin:.75rem 0 0">Our team will confirm which options can be done on this vehicle and send you a quote.</p>`;
     const build = Object.fromEntries(Object.keys(O).map((k) => [O[k].label, O[k].multi ? state[k].map((id) => P3.find(k, id).name) : P3.find(k, state[k]).name]));
+    build.Variant = vLabel(vehicle);
     P.openEnquiry({ type: "configuration", vehicle, summary, context: { build, notes: state.notes, raw: state, testModel: P3.MODELS[model].name } });
   });
 })();
